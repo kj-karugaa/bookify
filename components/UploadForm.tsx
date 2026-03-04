@@ -9,13 +9,11 @@ import LoadingOverlay from './LoadingOverlay'
 
 // Zod validation schema
 const uploadFormSchema = z.object({
-    pdfFile: z.instanceof(File, { message: 'PDF file is required' }),
+    pdfFile: z.instanceof(File).refine(val => val instanceof File, { message: 'PDF file is required' }),
     coverImage: z.instanceof(File).optional(),
     title: z.string().min(1, 'Title is required'),
     author: z.string().min(1, 'Author name is required'),
-    voice: z.enum(['dave', 'daniel', 'chris', 'rachel', 'sarah'], {
-        message: 'Please select a voice',
-    }),
+    voice: z.enum(['dave', 'daniel', 'chris', 'rachel', 'sarah']).refine(val => val, { message: 'Please select a voice' }),
 })
 
 type UploadFormData = z.infer<typeof uploadFormSchema>
@@ -159,6 +157,20 @@ const UploadForm = () => {
     const maleVoices = VOICES.filter((v) => v.gender === 'male')
     const femaleVoices = VOICES.filter((v) => v.gender === 'female')
 
+    const handlePdfDropzoneKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            pdfInputRef.current?.click()
+        }
+    }
+
+    const handleCoverDropzoneKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            coverInputRef.current?.click()
+        }
+    }
+
     return (
         <>
             <LoadingOverlay isVisible={isLoading} message="Creating your interactive audiobook..." />
@@ -169,8 +181,12 @@ const UploadForm = () => {
                     <label className="form-label">Book PDF File</label>
                     <div
                         onClick={() => pdfInputRef.current?.click()}
+                        onKeyDown={handlePdfDropzoneKeyDown}
                         onDrop={handlePdfDrop}
                         onDragOver={(e) => e.preventDefault()}
+                        tabIndex={0}
+                        role="button"
+                        aria-label="Upload PDF file, click or press Enter to open file picker"
                         className={`upload-dropzone ${pdfFileName ? 'upload-dropzone-uploaded' : ''}`}
                     >
                         <input
@@ -178,7 +194,8 @@ const UploadForm = () => {
                             type="file"
                             accept=".pdf"
                             onChange={handlePdfChange}
-                            className="hidden"
+                            className="sr-only"
+                            aria-hidden="true"
                         />
 
                         {pdfFileName ? (
@@ -210,8 +227,12 @@ const UploadForm = () => {
                     <label className="form-label">Cover Image (Optional)</label>
                     <div
                         onClick={() => coverInputRef.current?.click()}
+                        onKeyDown={handleCoverDropzoneKeyDown}
                         onDrop={handleCoverDrop}
                         onDragOver={(e) => e.preventDefault()}
+                        tabIndex={0}
+                        role="button"
+                        aria-label="Upload cover image, click or press Enter to open file picker"
                         className={`upload-dropzone ${coverImageFile ? 'upload-dropzone-uploaded' : ''}`}
                     >
                         <input
@@ -219,7 +240,8 @@ const UploadForm = () => {
                             type="file"
                             accept="image/*"
                             onChange={handleCoverChange}
-                            className="hidden"
+                            className="sr-only"
+                            aria-hidden="true"
                         />
 
                         {coverImagePreview ? (
@@ -289,7 +311,7 @@ const UploadForm = () => {
                                         type="radio"
                                         value={voice.id}
                                         {...register('voice')}
-                                        className="hidden"
+                                        className="sr-only"
                                     />
                                     <div
                                         className={`voice-selector-option ${selectedVoice === voice.id
@@ -317,7 +339,7 @@ const UploadForm = () => {
                                         type="radio"
                                         value={voice.id}
                                         {...register('voice')}
-                                        className="hidden"
+                                        className="sr-only"
                                     />
                                     <div
                                         className={`voice-selector-option ${selectedVoice === voice.id

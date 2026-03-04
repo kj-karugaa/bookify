@@ -11,9 +11,8 @@ const page = () => {
                     </h1>
 
                     <p className='subtitle'>
-                        Upload a PDF to generate your interactve interview
+                        Upload a PDF to generate your interactive interview
                     </p>
-                    # Example: add a comment to any file
                 </section>
                 <UploadForm />
             </div>

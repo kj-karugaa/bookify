@@ -50,13 +50,16 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button"
 
+  // Ensure native buttons default to type="button" to prevent unintended form submission
+  const buttonProps = Comp === "button" ? { type: props.type ?? "button", ...props } : props
+
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
+      {...buttonProps}
     />
   )
 }
